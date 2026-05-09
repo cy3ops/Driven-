@@ -1,23 +1,29 @@
 import apiClient from './api';
 
+/* =========================
+   AUTH SERVICE
+========================= */
 export const authService = {
   register: async (userData) => {
-    const response = await apiClient.post('/auth/register', userData);
+    const response = await apiClient.post('/api/auth/register', userData);
     return response.data;
   },
 
   login: async (email, password) => {
-    const response = await apiClient.post('/auth/login', { email, password });
+    const response = await apiClient.post('/api/auth/login', {
+      email,
+      password,
+    });
     return response.data;
   },
 
   getProfile: async () => {
-    const response = await apiClient.get('/auth/profile');
+    const response = await apiClient.get('/api/auth/profile');
     return response.data;
   },
 
   updateProfile: async (profileData) => {
-    const response = await apiClient.put('/auth/profile', profileData);
+    const response = await apiClient.put('/api/auth/profile', profileData);
     return response.data;
   },
 
@@ -25,15 +31,19 @@ export const authService = {
     const formData = new FormData();
     formData.append('profilePicture', file);
 
-    const response = await apiClient.put('/auth/profile-picture', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await apiClient.put(
+      '/api/auth/profile-picture',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
 
     return response.data;
   },
 
   changePassword: async (currentPassword, newPassword) => {
-    const response = await apiClient.put('/auth/change-password', {
+    const response = await apiClient.put('/api/auth/change-password', {
       currentPassword,
       newPassword,
     });
@@ -41,73 +51,87 @@ export const authService = {
   },
 };
 
+/* =========================
+   FILE SERVICE
+========================= */
 export const fileService = {
   uploadFile: async (file) => {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await apiClient.post('/drive/upload', formData, {
+    const response = await apiClient.post('/api/drive/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
+
     return response.data;
   },
 
   listFiles: async (params = {}) => {
-    const response = await apiClient.get('/drive/list', { params });
+    const response = await apiClient.get('/api/drive/list', { params });
     return response.data;
   },
 
   downloadFile: async (fileId) => {
-    const response = await apiClient.get(`/drive/${fileId}/download`, {
-      responseType: 'blob',
-    });
+    const response = await apiClient.get(
+      `/api/drive/${fileId}/download`,
+      { responseType: 'blob' }
+    );
     return response.data;
   },
 
   deleteFile: async (fileId) => {
-    const response = await apiClient.delete(`/drive/${fileId}`);
+    const response = await apiClient.delete(`/api/drive/${fileId}`);
     return response.data;
   },
 
   renameFile: async (fileId, newName) => {
-    const response = await apiClient.put(`/drive/${fileId}/rename`, { newName });
+    const response = await apiClient.put(
+      `/api/drive/${fileId}/rename`,
+      { newName }
+    );
     return response.data;
   },
 
   getStorageStats: async () => {
-    const response = await apiClient.get('/drive/stats/storage');
+    const response = await apiClient.get('/api/drive/stats/storage');
     return response.data;
   },
 
   shareFile: async (fileId, shareWith, accessLevel = 'view') => {
-    const response = await apiClient.post(`/drive/${fileId}/share`, {
-      shareWith,
-      accessLevel,
-    });
+    const response = await apiClient.post(
+      `/api/drive/${fileId}/share`,
+      { shareWith, accessLevel }
+    );
     return response.data;
   },
 };
 
+/* =========================
+   SHARED RESOURCE SERVICE
+========================= */
 export const sharedResourceService = {
   listResources: async (params = {}) => {
-    const response = await apiClient.get('/shared/list', { params });
+    const response = await apiClient.get('/api/shared/list', { params });
     return response.data;
   },
 
   getResourceDetails: async (resourceId) => {
-    const response = await apiClient.get(`/shared/${resourceId}`);
+    const response = await apiClient.get(`/api/shared/${resourceId}`);
     return response.data;
   },
 
   getLecturerProfile: async (lecturerId) => {
-    const response = await apiClient.get(`/shared/lecturer/${lecturerId}`);
+    const response = await apiClient.get(
+      `/api/shared/lecturer/${lecturerId}`
+    );
     return response.data;
   },
 
   downloadResource: async (resourceId) => {
-    const response = await apiClient.get(`/shared/${resourceId}/download`, {
-      responseType: 'blob',
-    });
+    const response = await apiClient.get(
+      `/api/shared/${resourceId}/download`,
+      { responseType: 'blob' }
+    );
     return response.data;
   },
 
@@ -119,24 +143,35 @@ export const sharedResourceService = {
     formData.append('courseCode', resourceData.courseCode);
     formData.append('category', resourceData.category);
 
-    const response = await apiClient.post('/shared/upload', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
+    const response = await apiClient.post(
+      '/api/shared/upload',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      }
+    );
+
     return response.data;
   },
 
   importResource: async (resourceId) => {
-    const response = await apiClient.post(`/shared/${resourceId}/import`);
+    const response = await apiClient.post(
+      `/api/shared/${resourceId}/import`
+    );
     return response.data;
   },
 
   suggestResources: async (params = {}) => {
-    const response = await apiClient.get('/shared/suggest', { params });
+    const response = await apiClient.get('/api/shared/suggest', {
+      params,
+    });
     return response.data;
   },
 
   deleteResource: async (resourceId) => {
-    const response = await apiClient.delete(`/shared/${resourceId}`);
+    const response = await apiClient.delete(
+      `/api/shared/${resourceId}`
+    );
     return response.data;
   },
 };
