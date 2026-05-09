@@ -1,9 +1,15 @@
 import axios from 'axios';
 
+/**
+ * Get API base URL safely
+ * - No forced /api append
+ * - Prevents route duplication issues
+ */
 const getApiBaseUrl = () => {
-  const rawUrl = process.env.REACT_APP_API_BASE_URL?.trim() || 'http://localhost:5000';
-  const normalized = rawUrl.replace(/\/+$|\s+/g, '');
-  return normalized.endsWith('/api') ? normalized : `${normalized}/api`;
+  return (
+    process.env.REACT_APP_API_BASE_URL?.trim() ||
+    'http://localhost:5000'
+  );
 };
 
 const API_BASE_URL = getApiBaseUrl();
@@ -15,16 +21,22 @@ const apiClient = axios.create({
   },
 });
 
-// Add token to requests
+/**
+ * Attach token automatically
+ */
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
+
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
   return config;
 });
 
-// Handle errors
+/**
+ * Handle auth errors globally
+ */
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -33,6 +45,7 @@ apiClient.interceptors.response.use(
       localStorage.removeItem('user');
       window.location.href = '/login';
     }
+
     return Promise.reject(error);
   }
 );
