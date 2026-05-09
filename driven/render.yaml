@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: driven-backend
+    env: node
+    region: oregon
+    plan: free
+    branch: main
+    root: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGODB_URI
+        value: mongodb+srv://olabiyioluwanifemi24_db_user:db_z0r3KM5kyjbK45sC@cluster0.7bwjoa7.mongodb.net/?appName=Cluster0
+      - key: JWT_SECRET
+        value: your_jwt_secret_key_change_this_in_production
+      - key: JWT_REFRESH_SECRET
+        value: your_refresh_secret_key
+      - key: CORS_ORIGIN
+        value: https://project-driven-cy3ops-projects.vercel.app
+      - key: STORAGE_TYPE
+        value: local
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: STUDENT_STORAGE_LIMIT
+        value: 5368709120
+      - key: LECTURER_STORAGE_LIMIT
+        value: 5368709120
