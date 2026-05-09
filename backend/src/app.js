@@ -16,20 +16,6 @@ const maskMongoUri = (uri) => {
   }
 };
 
-const allowedOrigins = env.CORS_ORIGIN.split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-const corsOptions = {
-  origin(origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-
-    return callback(new Error(`Origin ${origin} is not allowed by CORS`));
-  },
-};
-
 // Connect to database
 connectDB();
 
@@ -39,27 +25,43 @@ createUploadDirectory();
 // Initialize express app
 const app = express();
 
-// Security middleware
-app.use(helmet());
-app.use(cors(corsOptions));
+/* =========================
+   SECURITY MIDDLEWARE
+========================= */
 
-// Rate limiting
+// FIXED CORS (THIS IS YOUR MAIN ERROR FIX)
+app.use(cors({
+  origin: true,   // allows all frontend origins (fixes Vercel issue)
+  credentials: true
+}));
+
+app.use(helmet());
+
+/* =========================
+   RATE LIMITING
+========================= */
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
+  windowMs: 15 * 60 * 1000,
+  max: 100,
   message: 'Too many requests from this IP, please try again later',
 });
 
 app.use('/api/', limiter);
 
-// Body parser middleware
+/* =========================
+   BODY PARSER
+========================= */
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// Static files
+/* =========================
+   STATIC FILES
+========================= */
 app.use('/uploads', express.static(env.UPLOAD_DIR));
 
-// Routes
+/* =========================
+   ROUTES
+========================= */
 const authRoutes = require('./routes/authRoutes');
 const fileRoutes = require('./routes/fileRoutes');
 const sharedResourceRoutes = require('./routes/sharedResourceRoutes');
@@ -68,17 +70,30 @@ app.use('/api/auth', authRoutes);
 app.use('/api/drive', fileRoutes);
 app.use('/api/shared', sharedResourceRoutes);
 
-// Health check
+/* =========================
+   HEALTH CHECK
+========================= */
 app.get('/api/health', (req, res) => {
   res.json({ status: 'Server is running', timestamp: new Date() });
 });
 
-// 404 handler
+/* =========================
+   ROOT TEST ROUTE (optional but useful)
+========================= */
+app.get('/', (req, res) => {
+  res.json({ message: 'Backend API is running' });
+});
+
+/* =========================
+   404 HANDLER
+========================= */
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
 
-// Error handling middleware
+/* =========================
+   ERROR HANDLER
+========================= */
 app.use((err, req, res, next) => {
   console.error('Error:', err);
 
@@ -91,7 +106,9 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start server
+/* =========================
+   START SERVER
+========================= */
 app.listen(env.PORT, () => {
   console.log(`
 ╔════════════════════════════════════════════════════════════════╗

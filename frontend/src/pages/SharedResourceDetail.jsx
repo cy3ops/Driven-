@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { sharedResourceService } from '../services/services';
+import { useAuth } from '../hooks/useAuth';
 import toast from 'react-hot-toast';
 import { formatFileSize, formatDate, downloadFile } from '../utils/helpers';
 import { Download, Link2, ArrowRight } from 'lucide-react';
@@ -8,6 +9,7 @@ import Navigation from '../components/Navigation';
 
 const SharedResourceDetail = () => {
   const { resourceId } = useParams();
+  const { user } = useAuth();
   const [resource, setResource] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -104,12 +106,12 @@ const SharedResourceDetail = () => {
           <div className="card p-6">
             <div className="grid gap-4">
               <div>
-                <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-400">Course code</h2>
+                <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-400">Course</h2>
                 <p className="mt-1 text-slate-900 dark:text-slate-100">{resource.courseCode || 'Not specified'}</p>
               </div>
               <div>
-                <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-400">Course title</h2>
-                <p className="mt-1 text-slate-900 dark:text-slate-100">{resource.title}</p>
+                <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-400">Topic</h2>
+                <p className="mt-1 text-slate-900 dark:text-slate-100">{resource.category}</p>
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-400">Faculty</h2>

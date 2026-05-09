@@ -36,14 +36,9 @@ const sharedResourceSchema = new mongoose.Schema({
   },
   description: {
     type: String,
-    trim: true,
-    default: '',
+    required: [true, 'Description is required'],
   },
-  courseCode: {
-    type: String,
-    required: [true, 'Course code is required'],
-    trim: true,
-  },
+  courseCode: String,
   faculty: {
     type: String,
     trim: true,

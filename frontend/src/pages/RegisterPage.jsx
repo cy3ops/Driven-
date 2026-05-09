@@ -177,7 +177,6 @@ const RegisterPage = () => {
               </select>
             </div>
 
-            {/* Academic Information - Ordered: Faculty → Department → Programme */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Faculty
@@ -192,7 +191,6 @@ const RegisterPage = () => {
                 required
               />
             </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Department
@@ -206,10 +204,9 @@ const RegisterPage = () => {
                 placeholder="e.g., Microbiology"
               />
             </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Programme <span className="text-red-500">*</span>
+                Programme
               </label>
               <input
                 type="text"

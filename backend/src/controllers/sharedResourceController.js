@@ -2,7 +2,7 @@ const SharedResource = require('../models/SharedResource');
 const File = require('../models/File');
 const User = require('../models/User');
 const { canUploadFile, updateUserStorageUsed } = require('../utils/storageHelper');
-const { deleteFile, generateFileName, getFileCategory, getUploadDirectory } = require('../utils/fileHelper');
+const { deleteFile, generateFileName, getFileCategory } = require('../utils/fileHelper');
 const path = require('path');
 const fs = require('fs');
 
@@ -14,8 +14,8 @@ exports.uploadResource = async (req, res) => {
 
     const { title, description, courseCode, category, faculty, programme } = req.body;
 
-    if (!title || !courseCode) {
-      return res.status(400).json({ message: 'Course code and title are required' });
+    if (!title || !description) {
+      return res.status(400).json({ message: 'Title and description are required' });
     }
 
     const resource = new SharedResource({
@@ -27,7 +27,7 @@ exports.uploadResource = async (req, res) => {
       mimeType: req.file.mimetype,
       filePath: req.file.path,
       title,
-      description: description || '',
+      description,
       courseCode,
       faculty: faculty || req.user.faculty,
       programme: programme || req.user.programme,
@@ -251,7 +251,7 @@ exports.importResource = async (req, res) => {
 
     // Create a copy of the file in user's drive
     const fileName = generateFileName(resource.originalName);
-    const uploadDir = getUploadDirectory();
+    const uploadDir = path.join(__dirname, '../../', process.env.UPLOAD_DIR || './uploads');
     const newFilePath = path.join(uploadDir, fileName);
 
     // Copy file
@@ -304,7 +304,7 @@ exports.deleteResource = async (req, res) => {
       return res.status(404).json({ message: 'Resource not found' });
     }
 
-    // Only the user who uploaded can delete
+    // Only lecturer who uploaded can delete
     if (resource.lecturer.toString() !== req.user.id) {
       return res.status(403).json({ message: 'Only the uploader can delete this resource' });
     }
@@ -319,33 +319,5 @@ exports.deleteResource = async (req, res) => {
   } catch (error) {
     console.error('Delete resource error:', error);
     res.status(500).json({ message: 'Error deleting resource', error: error.message });
-  }
-};
-
-// Get search suggestions based on programme activities (recently accessed/downloaded resources)
-exports.getSuggestions = async (req, res) => {
-  try {
-    const { programme } = req.query;
-    const userProgramme = programme || req.user?.programme;
-
-    if (!userProgramme) {
-      return res.json({ suggestions: [] });
-    }
-
-    // Get recently accessed/downloaded resources in the same programme
-    const suggestions = await SharedResource.find({
-      programme: userProgramme,
-      isActive: true,
-      isDeleted: false,
-    })
-      .populate('lecturer', 'firstName lastName department')
-      .sort({ downloads: -1, createdAt: -1 })
-      .limit(5)
-      .select('-filePath');
-
-    res.json({ suggestions });
-  } catch (error) {
-    console.error('Get suggestions error:', error);
-    res.status(500).json({ message: 'Error getting suggestions', error: error.message });
   }
 };

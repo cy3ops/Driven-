@@ -1,5 +1,5 @@
-import React, { useCallback, useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { sharedResourceService } from '../services/services';
 import { useAuth } from '../hooks/useAuth';
 import toast from 'react-hot-toast';
@@ -10,18 +10,16 @@ import FileTypeIcon from '../components/FileTypeIcon';
 
 const SharedResources = () => {
   const { user } = useAuth();
-  const location = useLocation();
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const emptyUploadForm = {
+  const [uploadForm, setUploadForm] = useState({
     title: '',
     description: '',
     courseCode: '',
     category: 'resource',
-  };
-  const [uploadForm, setUploadForm] = useState(emptyUploadForm);
+  });
   const [showUploadForm, setShowUploadForm] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [filters, setFilters] = useState({
@@ -32,23 +30,23 @@ const SharedResources = () => {
   });
   const [suggestions, setSuggestions] = useState([]);
 
-  const buildQueryParams = useCallback(() => ({
+  const buildQueryParams = () => ({
     search: searchTerm,
     faculty: filters.faculty,
     programme: filters.programme,
     course: filters.course,
     category: filters.category,
-  }), [filters.category, filters.course, filters.faculty, filters.programme, searchTerm]);
+  });
 
-  const buildSuggestionParams = useCallback(() => ({
+  const buildSuggestionParams = () => ({
     search: searchTerm,
     faculty: filters.faculty,
     programme: filters.programme || user?.programme,
     course: filters.course,
     category: filters.category,
-  }), [filters.category, filters.course, filters.faculty, filters.programme, searchTerm, user?.programme]);
+  });
 
-  const fetchResources = useCallback(async (params = {}) => {
+  async function fetchResources(params = {}) {
     try {
       setLoading(true);
       const response = await sharedResourceService.listResources(params);
@@ -58,21 +56,21 @@ const SharedResources = () => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }
 
-  const fetchSuggestions = useCallback(async (params = {}) => {
+  async function fetchSuggestions(params = {}) {
     try {
       const response = await sharedResourceService.suggestResources({ ...params, limit: 5 });
       setSuggestions(response.suggestions || []);
     } catch (error) {
       setSuggestions([]);
     }
-  }, []);
+  }
 
   async function handleUpload(e) {
     e.preventDefault();
-    if (!selectedFile || !uploadForm.title || !uploadForm.courseCode) {
-      toast.error('Please select a file and add the course code and title');
+    if (!selectedFile || !uploadForm.title || !uploadForm.description) {
+      toast.error('Please fill in all required fields');
       return;
     }
 
@@ -81,7 +79,7 @@ const SharedResources = () => {
       await sharedResourceService.uploadResource(selectedFile, uploadForm);
       toast.success('Resource uploaded successfully');
       setShowUploadForm(false);
-      setUploadForm(emptyUploadForm);
+      setUploadForm({ title: '', description: '', courseCode: '', category: 'resource' });
       setSelectedFile(null);
       fetchResources(buildQueryParams());
       fetchSuggestions(buildSuggestionParams());
@@ -137,65 +135,61 @@ const SharedResources = () => {
   useEffect(() => {
     fetchResources(buildQueryParams());
     fetchSuggestions(buildSuggestionParams());
-  }, [buildQueryParams, buildSuggestionParams, fetchResources, fetchSuggestions]);
-
-  useEffect(() => {
-    if (location.state?.openUpload) {
-      setShowUploadForm(true);
-    }
-  }, [location.state]);
+  }, [searchTerm, filters, user?.programme]);
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950">
       <Navigation />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex justify-between items-center mb-8 flex-wrap gap-4">
+<div className="flex justify-between items-center mb-8 flex-wrap gap-4">
           <h1 className="text-3xl font-bold text-gray-900 dark:text-slate-100">Shared Resources</h1>
           <button
             onClick={() => setShowUploadForm(!showUploadForm)}
-            className="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-700 text-white hover:bg-cyan-800 transition-colors"
-            aria-label={showUploadForm ? 'Close upload resource form' : 'Upload resource'}
-            title={showUploadForm ? 'Close upload resource form' : 'Upload resource'}
+            className="btn-primary flex items-center gap-2"
           >
-            <Upload size={20} />
+            <Upload size={20} /> Share Resource
           </button>
         </div>
 
         {/* Upload Form */}
-        {showUploadForm && (
+        {showUploadForm && user?.role === 'lecturer' && (
           <div className="card p-6 mb-6">
             <form onSubmit={handleUpload} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-slate-300">Course code</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., CSC 201"
-                    value={uploadForm.courseCode}
-                    onChange={(e) => setUploadForm({ ...uploadForm, courseCode: e.target.value })}
-                    className="input-field"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-slate-300">Course title</label>
-                  <input
-                    type="text"
-                    placeholder="e.g., Data Structures"
-                    value={uploadForm.title}
-                    onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
-                    className="input-field"
-                    required
-                  />
-                </div>
+                <input
+                  type="text"
+                  placeholder="Title *"
+                  value={uploadForm.title}
+                  onChange={(e) => setUploadForm({ ...uploadForm, title: e.target.value })}
+                  className="input-field"
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Course code"
+                  value={uploadForm.courseCode}
+                  onChange={(e) => setUploadForm({ ...uploadForm, courseCode: e.target.value })}
+                  className="input-field"
+                />
               </div>
               <textarea
-                placeholder="Description"
+                placeholder="Description *"
                 value={uploadForm.description}
                 onChange={(e) => setUploadForm({ ...uploadForm, description: e.target.value })}
                 className="input-field"
                 rows="3"
+                required
               ></textarea>
+              <select
+                value={uploadForm.category}
+                onChange={(e) => setUploadForm({ ...uploadForm, category: e.target.value })}
+                className="input-field"
+              >
+                <option value="resource">Resource</option>
+                <option value="lecture">Lecture</option>
+                <option value="assignment">Assignment</option>
+                <option value="reading">Reading</option>
+              </select>
               <div className="border-2 border-dashed border-gray-300 p-4 text-center rounded-lg dark:border-slate-700">
                 <input
                   type="file"
@@ -272,6 +266,22 @@ const SharedResources = () => {
               placeholder="Course code"
             />
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Topic</label>
+            <select
+              value={filters.category}
+              onChange={(e) => setFilters((prev) => ({ ...prev, category: e.target.value }))}
+              className="input-field"
+            >
+              <option value="">All topics</option>
+              <option value="resource">Resource</option>
+              <option value="lecture">Lecture</option>
+              <option value="assignment">Assignment</option>
+              <option value="reading">Reading</option>
+              <option value="announcement">Announcement</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
         </div>
 
         {suggestions.length > 0 && (
@@ -320,12 +330,13 @@ const SharedResources = () => {
                       <FileTypeIcon file={resource} />
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-slate-100">{resource.title}</h3>
                     </div>
-                    {resource.description && (
-                      <p className="text-gray-600 text-sm mt-2 dark:text-slate-400">{resource.description}</p>
-                    )}
+                    <p className="text-gray-600 text-sm mt-2 dark:text-slate-400">{resource.description}</p>
                     <p className="text-sm text-gray-500 mt-2 dark:text-slate-500">{resource.originalName}</p>
                     <div className="mt-3 space-y-2 text-sm text-gray-500 dark:text-slate-400">
                       <p>{formatFileSize(resource.fileSize)} · {formatDate(resource.createdAt)}</p>
+                      <p className="inline-flex items-center gap-2 rounded-full bg-cyan-100 px-2 py-1 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300">
+                        {resource.category}
+                      </p>
                       <p>
                         {resource.courseCode ? `Course code: ${resource.courseCode}` : 'No course code'} • Uploaded by {resource.lecturer?.firstName} {resource.lecturer?.lastName}
                         {resource.faculty || resource.lecturer?.faculty ? ` • ${resource.faculty || resource.lecturer?.faculty}` : ''}
@@ -357,7 +368,7 @@ const SharedResources = () => {
                     >
                       <Link2 size={20} />
                     </button>
-                    {resource.lecturer?._id === user.id && (
+                    {user?.role === 'lecturer' && resource.lecturer._id === user.id && (
                       <button
                         onClick={() => handleDelete(resource._id)}
                         className="text-red-600 hover:text-red-700"
