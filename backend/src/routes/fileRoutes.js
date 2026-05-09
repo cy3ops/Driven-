@@ -4,13 +4,14 @@ const path = require('path');
 const { authMiddleware } = require('../middleware/auth');
 const fileController = require('../controllers/fileController');
 const env = require('../config/env');
+const { getUploadDirectory } = require('../utils/fileHelper');
 
 const router = express.Router();
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, env.UPLOAD_DIR);
+    cb(null, getUploadDirectory());
   },
   filename: (req, file, cb) => {
     const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9) + path.extname(file.originalname);

@@ -16,6 +16,20 @@ const maskMongoUri = (uri) => {
   }
 };
 
+const allowedOrigins = env.CORS_ORIGIN.split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+  },
+};
+
 // Connect to database
 connectDB();
 
@@ -27,7 +41,7 @@ const app = express();
 
 // Security middleware
 app.use(helmet());
-app.use(cors({ origin: env.CORS_ORIGIN }));
+app.use(cors(corsOptions));
 
 // Rate limiting
 const limiter = rateLimit({

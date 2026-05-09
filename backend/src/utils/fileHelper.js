@@ -2,8 +2,16 @@ const fs = require('fs');
 const path = require('path');
 const env = require('../config/env');
 
+const getUploadDirectory = () => {
+  if (path.isAbsolute(env.UPLOAD_DIR)) {
+    return env.UPLOAD_DIR;
+  }
+
+  return path.join(__dirname, '../../', env.UPLOAD_DIR);
+};
+
 const createUploadDirectory = () => {
-  const uploadDir = path.join(__dirname, '../../', env.UPLOAD_DIR);
+  const uploadDir = getUploadDirectory();
   if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
   }
@@ -63,6 +71,7 @@ const getFileStats = (filePath) => {
 
 module.exports = {
   createUploadDirectory,
+  getUploadDirectory,
   formatFileSize,
   getFileCategory,
   generateFileName,

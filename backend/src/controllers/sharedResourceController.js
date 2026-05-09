@@ -2,7 +2,7 @@ const SharedResource = require('../models/SharedResource');
 const File = require('../models/File');
 const User = require('../models/User');
 const { canUploadFile, updateUserStorageUsed } = require('../utils/storageHelper');
-const { deleteFile, generateFileName, getFileCategory } = require('../utils/fileHelper');
+const { deleteFile, generateFileName, getFileCategory, getUploadDirectory } = require('../utils/fileHelper');
 const path = require('path');
 const fs = require('fs');
 
@@ -251,7 +251,7 @@ exports.importResource = async (req, res) => {
 
     // Create a copy of the file in user's drive
     const fileName = generateFileName(resource.originalName);
-    const uploadDir = path.join(__dirname, '../../', process.env.UPLOAD_DIR || './uploads');
+    const uploadDir = getUploadDirectory();
     const newFilePath = path.join(uploadDir, fileName);
 
     // Copy file
