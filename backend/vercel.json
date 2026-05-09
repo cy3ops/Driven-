@@ -1,0 +1,10 @@
+{
+  "env": {
+    "REACT_APP_API_BASE_URL": "https://project-driven.onrender.com"
+  },
+  "build": {
+    "env": {
+      "REACT_APP_API_BASE_URL": "https://project-driven.onrender.com"
+    }
+  }
+}

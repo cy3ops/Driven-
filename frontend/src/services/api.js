@@ -1,18 +1,8 @@
 import axios from 'axios';
 
-/**
- * Get API base URL safely
- * - No forced /api append
- * - Prevents route duplication issues
- */
-const getApiBaseUrl = () => {
-  return (
-    process.env.REACT_APP_API_BASE_URL?.trim() ||
-    'http://localhost:5000'
-  );
-};
-
-const API_BASE_URL = getApiBaseUrl();
+const API_BASE_URL =
+  process.env.REACT_APP_API_BASE_URL ||
+  'https://project-driven.onrender.com/api'; // 👈 IMPORTANT FIX
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -21,9 +11,6 @@ const apiClient = axios.create({
   },
 });
 
-/**
- * Attach token automatically
- */
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
 
@@ -34,9 +21,6 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-/**
- * Handle auth errors globally
- */
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
