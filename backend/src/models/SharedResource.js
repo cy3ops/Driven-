@@ -73,6 +73,11 @@ const sharedResourceSchema = new mongoose.Schema({
     type: Boolean,
     default: true,
   },
+  isDeleted: {
+    type: Boolean,
+    default: false,
+  },
+  deletedAt: Date,
   expiryDate: Date,
   createdAt: {
     type: Date,
