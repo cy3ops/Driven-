@@ -24,16 +24,20 @@ const upload = multer({
   limits: { fileSize: env.MAX_FILE_SIZE },
 });
 
+router.get('/public/:fileId/download', fileController.downloadPublicFile);
+
 // All routes require authentication
 router.use(authMiddleware);
 
 // File operations
 router.post('/upload', upload.single('file'), fileController.uploadFile);
+router.post('/upload-multiple', upload.array('files', 10), fileController.uploadFiles);
 router.get('/list', fileController.listFiles);
 router.get('/:fileId/download', fileController.downloadFile);
 router.delete('/:fileId', fileController.deleteFile);
 router.put('/:fileId/rename', fileController.renameFile);
 router.post('/:fileId/share', fileController.shareFile);
+router.post('/:fileId/public-link', fileController.createPublicLink);
 
 // Storage management
 router.get('/stats/storage', fileController.getStorageStats);

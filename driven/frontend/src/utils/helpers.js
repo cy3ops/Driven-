@@ -19,11 +19,20 @@ export const formatDate = (date) => {
 export const downloadFile = (blob, filename) => {
   const url = window.URL.createObjectURL(blob);
   const link = document.createElement('a');
+  const isMobileSafari = /iP(ad|hone|od).+Version\/[\d.]+.*Safari/i.test(navigator.userAgent);
+
   link.href = url;
   link.setAttribute('download', filename);
   document.body.appendChild(link);
   link.click();
   link.parentNode.removeChild(link);
+
+  if (isMobileSafari) {
+    window.setTimeout(() => {
+      window.open(url, '_blank', 'noopener,noreferrer') || window.location.assign(url);
+    }, 100);
+  }
+
   window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
 };
 

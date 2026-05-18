@@ -12,7 +12,7 @@ exports.uploadResource = async (req, res) => {
       return res.status(400).json({ message: 'No file provided' });
     }
 
-    const { title, description, courseCode, category, faculty, programme } = req.body;
+    const { title, description, courseCode, courseTitle, category, faculty, programme } = req.body;
 
     if (!title || !description) {
       return res.status(400).json({ message: 'Title and description are required' });
@@ -29,6 +29,7 @@ exports.uploadResource = async (req, res) => {
       title,
       description,
       courseCode,
+      courseTitle,
       faculty: faculty || req.user.faculty,
       programme: programme || req.user.programme,
       category: category || 'resource',
@@ -82,13 +83,15 @@ exports.listResources = async (req, res) => {
         { title: { $regex: search, $options: 'i' } },
         { description: { $regex: search, $options: 'i' } },
         { courseCode: { $regex: search, $options: 'i' } },
+        { courseTitle: { $regex: search, $options: 'i' } },
+        { programme: { $regex: search, $options: 'i' } },
       ];
     }
 
     const skip = (page - 1) * limit;
 
     const resources = await SharedResource.find(query)
-      .populate('lecturer', 'firstName lastName email department')
+      .populate('lecturer', 'firstName lastName email department faculty programme')
       .sort(sortBy)
       .skip(skip)
       .limit(parseInt(limit))
@@ -157,6 +160,8 @@ exports.suggestResources = async (req, res) => {
         { title: { $regex: search, $options: 'i' } },
         { description: { $regex: search, $options: 'i' } },
         { courseCode: { $regex: search, $options: 'i' } },
+        { courseTitle: { $regex: search, $options: 'i' } },
+        { programme: { $regex: search, $options: 'i' } },
       ];
     }
 

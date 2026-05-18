@@ -19,14 +19,19 @@ const getStorageLimitForRole = (role) => {
   return role === 'lecturer' ? env.LECTURER_STORAGE_LIMIT : env.STUDENT_STORAGE_LIMIT;
 };
 
-const syncStorageLimit = async (user) => {
+const applyStorageLimit = (user) => {
   const expectedLimit = getStorageLimitForRole(user.role);
 
   if (user.storageLimit !== expectedLimit) {
     user.storageLimit = expectedLimit;
-    await user.save({ validateModifiedOnly: true });
   }
 
+  return user;
+};
+
+const syncStorageLimit = async (user) => {
+  applyStorageLimit(user);
+  await user.save({ validateModifiedOnly: true });
   return user;
 };
 
@@ -136,10 +141,10 @@ exports.login = async (req, res) => {
       return res.status(403).json({ message: 'Account is inactive' });
     }
 
-    // Update last login
+    // Update last login and storage limit in one write for faster login.
     user.lastLogin = new Date();
-    await user.save();
-    await syncStorageLimit(user);
+    applyStorageLimit(user);
+    await user.save({ validateModifiedOnly: true });
 
     // Generate tokens
     const token = generateToken(user);
