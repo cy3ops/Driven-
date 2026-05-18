@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowDownRight,
@@ -30,8 +30,6 @@ const emptyUploadForm = (user) => ({
 
 const SharedResources = () => {
   const { user } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
   const [resources, setResources] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -177,13 +175,6 @@ const SharedResources = () => {
     fetchSuggestions(buildSuggestionParams());
   }, [buildQueryParams, buildSuggestionParams]);
 
-  useEffect(() => {
-    if (location.state?.openUpload && user?.role === 'lecturer') {
-      setShowUploadForm(true);
-      navigate(location.pathname, { replace: true, state: {} });
-    }
-  }, [location.pathname, location.state, navigate, user?.role]);
-
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950">
       <Navigation />
@@ -284,7 +275,10 @@ const SharedResources = () => {
                     <input
                       type="file"
                       multiple
-                      onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
+                      onChange={(e) => {
+                        setSelectedFiles(Array.from(e.target.files || []));
+                        e.target.value = '';
+                      }}
                       className="hidden"
                       id="shared-file-input"
                     />

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import { fileService } from '../services/services';
 import toast from 'react-hot-toast';
@@ -9,8 +8,6 @@ import Navigation from '../components/Navigation';
 import FileTypeIcon from '../components/FileTypeIcon';
 
 const PersonalDrive = () => {
-  const location = useLocation();
-  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -20,6 +17,7 @@ const PersonalDrive = () => {
   const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop: handleDrop,
     multiple: true,
+    noClick: true,
     noKeyboard: true,
   });
 
@@ -112,13 +110,6 @@ const PersonalDrive = () => {
     fetchFiles();
     fetchStorageStats();
   }, []);
-
-  useEffect(() => {
-    if (location.state?.openUpload) {
-      window.setTimeout(open, 250);
-      navigate(location.pathname, { replace: true, state: {} });
-    }
-  }, [location.pathname, location.state, navigate, open]);
 
   const filteredFiles = files.filter((file) =>
     file.originalName.toLowerCase().includes(searchTerm.toLowerCase())
