@@ -39,6 +39,10 @@ const sharedResourceSchema = new mongoose.Schema({
     required: [true, 'Description is required'],
   },
   courseCode: String,
+  courseTitle: {
+    type: String,
+    trim: true,
+  },
   faculty: {
     type: String,
     trim: true,
@@ -92,6 +96,7 @@ const sharedResourceSchema = new mongoose.Schema({
 // Index for faster queries
 sharedResourceSchema.index({ lecturer: 1, createdAt: -1 });
 sharedResourceSchema.index({ courseCode: 1 });
+sharedResourceSchema.index({ courseTitle: 1 });
 sharedResourceSchema.index({ category: 1 });
 sharedResourceSchema.index({ faculty: 1 });
 sharedResourceSchema.index({ programme: 1 });

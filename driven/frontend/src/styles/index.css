@@ -38,6 +38,12 @@ body {
   color: var(--gray-900);
 }
 
+@media (max-width: 767px) {
+  body {
+    padding-bottom: 76px;
+  }
+}
+
 .dark body {
   background-color: #020617;
   color: #e5e7eb;

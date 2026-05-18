@@ -5,6 +5,7 @@ import { authService } from '../services/services';
 import toast from 'react-hot-toast';
 import { Camera, Eye, EyeOff, LogOut, Save, User } from 'lucide-react';
 import Navigation from '../components/Navigation';
+import { FACULTIES, getProgrammesForFaculty } from '../utils/academicData';
 
 const passwordRules = [
   { id: 'length', label: '6+ characters', test: (value) => value.length >= 6 },
@@ -53,8 +54,15 @@ const Profile = () => {
 
   const handleFormChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === 'faculty' ? { programme: '', department: '' } : {}),
+      ...(name === 'programme' ? { department: value } : {}),
+    }));
   };
+
+  const availableProgrammes = getProgrammesForFaculty(formData.faculty);
 
   const handlePasswordChange = (e) => {
     const { name, value } = e.target;
@@ -240,13 +248,19 @@ const Profile = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Faculty
                 </label>
-                <input
-                  type="text"
+                <select
                   name="faculty"
                   value={formData.faculty}
                   onChange={handleFormChange}
                   className="input-field"
-                />
+                >
+                  <option value="">Choose faculty</option>
+                  {FACULTIES.map((faculty) => (
+                    <option key={faculty.name} value={faculty.name}>
+                      {faculty.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -266,13 +280,20 @@ const Profile = () => {
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Programme
                 </label>
-                <input
-                  type="text"
+                <select
                   name="programme"
                   value={formData.programme}
                   onChange={handleFormChange}
                   className="input-field"
-                />
+                  disabled={!formData.faculty}
+                >
+                  <option value="">{formData.faculty ? 'Choose programme' : 'Choose faculty first'}</option>
+                  {availableProgrammes.map((programme) => (
+                    <option key={programme} value={programme}>
+                      {programme}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>

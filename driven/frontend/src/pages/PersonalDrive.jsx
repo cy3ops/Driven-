@@ -1,34 +1,42 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useDropzone } from 'react-dropzone';
 import { fileService } from '../services/services';
 import toast from 'react-hot-toast';
-import { formatFileSize, formatDate, downloadFile } from '../utils/helpers';
-import { Download, Trash2, Upload, Search } from 'lucide-react';
+import { formatFileSize, formatDate, downloadFile, viewFile } from '../utils/helpers';
+import { Download, Trash2, Upload, Search, Eye, Link2 } from 'lucide-react';
 import Navigation from '../components/Navigation';
 import FileTypeIcon from '../components/FileTypeIcon';
 
 const PersonalDrive = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [storageStats, setStorageStats] = useState(null);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     onDrop: handleDrop,
+    multiple: true,
+    noKeyboard: true,
   });
 
   async function handleDrop(acceptedFiles) {
-    for (const file of acceptedFiles) {
-      await uploadFile(file);
-    }
+    if (acceptedFiles.length === 0) return;
+    await uploadFiles(acceptedFiles);
   }
 
-  async function uploadFile(file) {
+  async function uploadFiles(selectedFiles) {
     try {
       setUploading(true);
-      await fileService.uploadFile(file);
-      toast.success('File uploaded successfully');
+      if (selectedFiles.length === 1) {
+        await fileService.uploadFile(selectedFiles[0]);
+      } else {
+        await fileService.uploadFiles(selectedFiles);
+      }
+      toast.success(selectedFiles.length === 1 ? 'File uploaded successfully' : `${selectedFiles.length} files uploaded successfully`);
       fetchFiles();
       fetchStorageStats();
     } catch (error) {
@@ -81,10 +89,36 @@ const PersonalDrive = () => {
     }
   }
 
+  async function handleView(fileId) {
+    try {
+      const blob = await fileService.downloadFile(fileId);
+      viewFile(blob);
+    } catch (error) {
+      toast.error('Preview failed');
+    }
+  }
+
+  async function handleCopyLink(fileId) {
+    try {
+      const response = await fileService.createPublicLink(fileId);
+      await navigator.clipboard.writeText(response.url);
+      toast.success('Share link copied');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not create share link');
+    }
+  }
+
   useEffect(() => {
     fetchFiles();
     fetchStorageStats();
   }, []);
+
+  useEffect(() => {
+    if (location.state?.openUpload) {
+      window.setTimeout(open, 250);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.pathname, location.state, navigate, open]);
 
   const filteredFiles = files.filter((file) =>
     file.originalName.toLowerCase().includes(searchTerm.toLowerCase())
@@ -130,7 +164,18 @@ const PersonalDrive = () => {
           <p className="text-lg font-medium text-gray-900 mb-2 dark:text-slate-100">
             {isDragActive ? 'Drop your files here' : 'Drag and drop files here'}
           </p>
-          <p className="text-gray-600 dark:text-slate-400">or click to select files</p>
+          <p className="text-gray-600 dark:text-slate-400">or click to select one or many files</p>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              open();
+            }}
+            className="btn-primary mt-5 inline-flex items-center gap-2"
+          >
+            <Upload size={18} />
+            Choose files
+          </button>
           {uploading && <p className="text-cyan-700 dark:text-cyan-300 mt-2">Uploading...</p>}
         </div>
 
@@ -153,7 +198,8 @@ const PersonalDrive = () => {
           ) : filteredFiles.length === 0 ? (
             <div className="p-8 text-center text-gray-600">No files uploaded yet</div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full">
                 <thead className="bg-gray-50 border-b dark:bg-slate-800 dark:border-slate-700">
                   <tr>
@@ -180,11 +226,25 @@ const PersonalDrive = () => {
                       </td>
                       <td className="px-6 py-4 text-sm">
                         <button
+                          onClick={() => handleView(file._id)}
+                          className="text-slate-600 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white mr-4"
+                          title="View"
+                        >
+                          <Eye size={18} />
+                        </button>
+                        <button
                           onClick={() => handleDownload(file._id, file.originalName)}
                           className="text-cyan-700 hover:text-cyan-800 dark:text-cyan-300 dark:hover:text-cyan-200 mr-4"
                           title="Download"
                         >
                           <Download size={18} />
+                        </button>
+                        <button
+                          onClick={() => handleCopyLink(file._id)}
+                          className="text-green-700 hover:text-green-800 mr-4"
+                          title="Copy share link"
+                        >
+                          <Link2 size={18} />
                         </button>
                         <button
                           onClick={() => handleDelete(file._id)}
@@ -199,6 +259,36 @@ const PersonalDrive = () => {
                 </tbody>
               </table>
             </div>
+            <div className="divide-y divide-gray-200 md:hidden dark:divide-slate-800">
+              {filteredFiles.map((file) => (
+                <div key={file._id} className="p-4">
+                  <div className="flex items-start gap-3">
+                    <FileTypeIcon file={file} />
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-semibold text-gray-900 dark:text-slate-100">{file.originalName}</p>
+                      <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                        {formatFileSize(file.fileSize)} · {formatDate(file.createdAt)}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-4 gap-2">
+                    <button onClick={() => handleView(file._id)} className="btn-secondary flex items-center justify-center" aria-label="View">
+                      <Eye size={17} />
+                    </button>
+                    <button onClick={() => handleDownload(file._id, file.originalName)} className="btn-secondary flex items-center justify-center" aria-label="Download">
+                      <Download size={17} />
+                    </button>
+                    <button onClick={() => handleCopyLink(file._id)} className="btn-secondary flex items-center justify-center" aria-label="Copy share link">
+                      <Link2 size={17} />
+                    </button>
+                    <button onClick={() => handleDelete(file._id)} className="btn-danger flex items-center justify-center" aria-label="Delete">
+                      <Trash2 size={17} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            </>
           )}
         </div>
       </div>

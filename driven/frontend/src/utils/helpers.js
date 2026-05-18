@@ -24,7 +24,19 @@ export const downloadFile = (blob, filename) => {
   document.body.appendChild(link);
   link.click();
   link.parentNode.removeChild(link);
-  window.URL.revokeObjectURL(url);
+  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+};
+
+export const viewFile = (blob) => {
+  const url = window.URL.createObjectURL(blob);
+  const opened = window.open(url, '_blank', 'noopener,noreferrer');
+
+  if (!opened) {
+    window.location.href = url;
+    return;
+  }
+
+  window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
 };
 
 export const getFileIcon = (fileType) => {

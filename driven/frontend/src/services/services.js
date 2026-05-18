@@ -66,6 +66,17 @@ export const fileService = {
     return response.data;
   },
 
+  uploadFiles: async (files) => {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files', file));
+
+    const response = await apiClient.post('/api/drive/upload-multiple', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
+    return response.data;
+  },
+
   listFiles: async (params = {}) => {
     const response = await apiClient.get('/api/drive/list', { params });
     return response.data;
@@ -102,6 +113,11 @@ export const fileService = {
       `/api/drive/${fileId}/share`,
       { shareWith, accessLevel }
     );
+    return response.data;
+  },
+
+  createPublicLink: async (fileId) => {
+    const response = await apiClient.post(`/api/drive/${fileId}/public-link`);
     return response.data;
   },
 };
@@ -141,6 +157,9 @@ export const sharedResourceService = {
     formData.append('title', resourceData.title);
     formData.append('description', resourceData.description);
     formData.append('courseCode', resourceData.courseCode);
+    formData.append('courseTitle', resourceData.courseTitle || '');
+    formData.append('faculty', resourceData.faculty || '');
+    formData.append('programme', resourceData.programme || '');
     formData.append('category', resourceData.category);
 
     const response = await apiClient.post(

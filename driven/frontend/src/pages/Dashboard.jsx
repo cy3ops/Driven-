@@ -39,10 +39,10 @@ const Dashboard = () => {
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold text-gray-900 dark:text-slate-100 sm:text-2xl">Quick Actions</h2>
             <button
-              onClick={() => navigate('/shared-resources', { state: { openUpload: true } })}
+              onClick={() => navigate(user?.role === 'lecturer' ? '/shared-resources' : '/drive', { state: { openUpload: true } })}
               className="flex h-11 w-11 items-center justify-center rounded-lg bg-cyan-700 text-white hover:bg-cyan-800 transition-colors"
-              aria-label="Upload shared resource"
-              title="Upload shared resource"
+              aria-label={user?.role === 'lecturer' ? 'Upload shared resource' : 'Upload file'}
+              title={user?.role === 'lecturer' ? 'Upload shared resource' : 'Upload file'}
             >
               <Upload size={20} />
             </button>
